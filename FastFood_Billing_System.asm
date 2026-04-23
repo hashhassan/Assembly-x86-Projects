@@ -1,0 +1,448 @@
+.MODEL SMALL
+.STACK 100H
+.DATA
+    ; DESIGN ELEMENTS
+    LINE DB '============================================$'
+    
+    ; WELCOME SCREEN
+    WELCOME1 DB 13,10, '   WELCOME TO FAST FOOD BILLING SYSTEM$'
+    WELCOME2 DB 13,10, '        YOUR FOOD, YOUR CHOICE!$'
+    
+    ; MAIN MENU
+    MENUHEADER DB 13,10, '            MAIN MENU$'
+    MENU1 DB 13,10, '1. PIZZA           - RS. 500$'
+    MENU2 DB 13,10, '2. BURGER          - RS. 250$'
+    MENU3 DB 13,10, '3. FRENCH FRIES    - RS. 150$'
+    MENU4 DB 13,10, '4. COLD DRINK      - RS. 100$'
+    MENU5 DB 13,10, '5. ICE CREAM       - RS. 120$'
+    MENU6 DB 13,10, '6. GENERATE BILL$'
+    MENU7 DB 13,10, '7. EXIT$'
+    MENUPROMPT DB 13,10,13,10, 'ENTER YOUR CHOICE: $'
+    
+    ; QUANTITY PROMPTS
+    QTYMSG DB 13,10, 'ENTER QUANTITY: $'
+    ADDEDMSG DB 13,10, 'ITEM ADDED SUCCESSFULLY!$'
+    
+    ; BILLING
+    BILLHEADER DB 13,10, '          FINAL BILL$'
+    ITEM1 DB 13,10, 'PIZZA        : $'
+    ITEM2 DB 13,10, 'BURGER       : $'
+    ITEM3 DB 13,10, 'FRENCH FRIES : $'
+    ITEM4 DB 13,10, 'COLD DRINK   : $'
+    ITEM5 DB 13,10, 'ICE CREAM    : $'
+    QTYLABEL DB ' X $'
+    EQUALS DB ' = RS. $'
+    
+    TOTALMSG DB 13,10,13,10, 'TOTAL AMOUNT : RS. $'
+    THANKMSG DB 13,10,13,10, 'THANK YOU FOR YOUR ORDER!$'
+    
+    ; ERROR MESSAGES
+    INVALIDMSG DB 13,10, 'INVALID CHOICE! TRY AGAIN.$'
+    NOBILL DB 13,10, 'NO ITEMS ORDERED YET!$'
+    
+    ; EXIT MESSAGE
+    EXITMSG DB 13,10, 'THANK YOU FOR VISITING!$'
+    
+    ; PRICES
+    PRICE_PIZZA DW 500
+    PRICE_BURGER DW 250
+    PRICE_FRIES DW 150
+    PRICE_DRINK DW 100
+    PRICE_ICECREAM DW 120
+    
+    ; QUANTITIES
+    QTY_PIZZA DW 0
+    QTY_BURGER DW 0
+    QTY_FRIES DW 0
+    QTY_DRINK DW 0
+    QTY_ICECREAM DW 0
+    
+    ; CALCULATIONS
+    TOTALAMOUNT DW 0
+
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    
+    ; WELCOME SCREEN
+    MOV AH, 9
+    LEA DX, LINE
+    INT 21H
+    
+    LEA DX, WELCOME1
+    INT 21H
+    
+    LEA DX, WELCOME2
+    INT 21H
+    
+    CALL NEWLINE
+    
+    LEA DX, LINE
+    INT 21H
+
+MAIN_MENU:
+    CALL NEWLINE
+    CALL NEWLINE
+    
+    MOV AH, 9
+    LEA DX, LINE
+    INT 21H
+    
+    LEA DX, MENUHEADER
+    INT 21H
+    
+    CALL NEWLINE
+    
+    LEA DX, LINE
+    INT 21H
+    
+    LEA DX, MENU1
+    INT 21H
+    
+    LEA DX, MENU2
+    INT 21H
+    
+    LEA DX, MENU3
+    INT 21H
+    
+    LEA DX, MENU4
+    INT 21H
+    
+    LEA DX, MENU5
+    INT 21H
+    
+    LEA DX, MENU6
+    INT 21H
+    
+    LEA DX, MENU7
+    INT 21H
+    
+    LEA DX, MENUPROMPT
+    INT 21H
+    
+    MOV AH, 1
+    INT 21H
+    
+    CMP AL, '1'
+    JE ORDER_PIZZA
+    
+    CMP AL, '2'
+    JE ORDER_BURGER
+    
+    CMP AL, '3'
+    JE ORDER_FRIES
+    
+    CMP AL, '4'
+    JE ORDER_DRINK
+    
+    CMP AL, '5'
+    JE ORDER_ICECREAM
+    
+    CMP AL, '6'
+    JE GENERATE_BILL
+    
+    CMP AL, '7'
+    JE EXIT_PROGRAM
+    
+    MOV AH, 9
+    LEA DX, INVALIDMSG
+    INT 21H
+    JMP MAIN_MENU
+
+ORDER_PIZZA:
+    MOV AH, 9
+    LEA DX, QTYMSG
+    INT 21H
+    
+    CALL DECIN
+    ADD QTY_PIZZA, AX
+    
+    MOV AH, 9
+    LEA DX, ADDEDMSG
+    INT 21H
+    JMP MAIN_MENU
+
+ORDER_BURGER:
+    MOV AH, 9
+    LEA DX, QTYMSG
+    INT 21H
+    
+    CALL DECIN
+    ADD QTY_BURGER, AX
+    
+    MOV AH, 9
+    LEA DX, ADDEDMSG
+    INT 21H
+    JMP MAIN_MENU
+
+ORDER_FRIES:
+    MOV AH, 9
+    LEA DX, QTYMSG
+    INT 21H
+    
+    CALL DECIN
+    ADD QTY_FRIES, AX
+    
+    MOV AH, 9
+    LEA DX, ADDEDMSG
+    INT 21H
+    JMP MAIN_MENU
+
+ORDER_DRINK:
+    MOV AH, 9
+    LEA DX, QTYMSG
+    INT 21H
+    
+    CALL DECIN
+    ADD QTY_DRINK, AX
+    
+    MOV AH, 9
+    LEA DX, ADDEDMSG
+    INT 21H
+    JMP MAIN_MENU
+
+ORDER_ICECREAM:
+    MOV AH, 9
+    LEA DX, QTYMSG
+    INT 21H
+    
+    CALL DECIN
+    ADD QTY_ICECREAM, AX
+    
+    MOV AH, 9
+    LEA DX, ADDEDMSG
+    INT 21H
+    JMP MAIN_MENU
+
+GENERATE_BILL:
+
+    MOV AX, QTY_PIZZA
+    ADD AX, QTY_BURGER
+    ADD AX, QTY_FRIES
+    ADD AX, QTY_DRINK
+    ADD AX, QTY_ICECREAM
+    
+    CMP AX, 0
+    JE NO_ITEMS
+    
+    CALL NEWLINE
+    CALL NEWLINE
+    
+    MOV AH, 9
+    LEA DX, LINE
+    INT 21H
+    
+    LEA DX, BILLHEADER
+    INT 21H
+    
+    CALL NEWLINE
+    
+    LEA DX, LINE
+    INT 21H
+    
+    MOV TOTALAMOUNT, 0
+    
+    CMP QTY_PIZZA, 0
+    JE SKIP_PIZZA
+    
+    MOV AH, 9
+    LEA DX, ITEM1
+    INT 21H
+    
+    MOV AX, QTY_PIZZA
+    CALL DECOUT
+    
+    MOV AH, 9
+    LEA DX, QTYLABEL
+    INT 21H
+    
+    MOV AX, PRICE_PIZZA
+    CALL DECOUT
+    
+    MOV AH, 9
+    LEA DX, EQUALS
+    INT 21H
+    
+    MOV AX, QTY_PIZZA
+    MOV BX, PRICE_PIZZA
+    MUL BX
+    ADD TOTALAMOUNT, AX
+    CALL DECOUT
+
+SKIP_PIZZA:
+
+    CMP QTY_BURGER, 0
+    JE SKIP_BURGER
+    
+    MOV AH, 9
+    LEA DX, ITEM2
+    INT 21H
+    
+    MOV AX, QTY_BURGER
+    CALL DECOUT
+    
+    MOV AH, 9
+    LEA DX, QTYLABEL
+    INT 21H
+    
+    MOV AX, PRICE_BURGER
+    CALL DECOUT
+    
+    MOV AH, 9
+    LEA DX, EQUALS
+    INT 21H
+    
+    MOV AX, QTY_BURGER
+    MOV BX, PRICE_BURGER
+    MUL BX
+    ADD TOTALAMOUNT, AX
+    CALL DECOUT
+
+SKIP_BURGER:
+
+    CMP QTY_FRIES, 0
+    JE SKIP_FRIES
+    
+    MOV AH, 9
+    LEA DX, ITEM3
+    INT 21H
+    
+    MOV AX, QTY_FRIES
+    CALL DECOUT
+    
+    MOV AH, 9
+    LEA DX, QTYLABEL
+    INT 21H
+    
+    MOV AX, PRICE_FRIES
+    CALL DECOUT
+    
+    MOV AH, 9
+    LEA DX, EQUALS
+    INT 21H
+    
+    MOV AX, QTY_FRIES
+    MOV BX, PRICE_FRIES
+    MUL BX
+    ADD TOTALAMOUNT, AX
+    CALL DECOUT
+
+SKIP_FRIES:
+    CMP QTY_DRINK, 0
+    JE SKIP_DRINK
+    
+    MOV AH, 9
+    LEA DX, ITEM4
+    INT 21H
+    
+    MOV AX, QTY_DRINK
+    CALL DECOUT
+    
+    MOV AH, 9
+    LEA DX, QTYLABEL
+    INT 21H
+    
+    MOV AX, PRICE_DRINK
+    CALL DECOUT
+    
+    MOV AH, 9
+    LEA DX, EQUALS
+    INT 21H
+    
+    MOV AX, QTY_DRINK
+    MOV BX, PRICE_DRINK
+    MUL BX
+    ADD TOTALAMOUNT, AX
+    CALL DECOUT
+
+SKIP_DRINK:
+
+    CMP QTY_ICECREAM, 0
+    JE TOTALBILL
+    
+    MOV AH, 9
+    LEA DX, ITEM5
+    INT 21H
+    
+    MOV AX, QTY_ICECREAM
+    CALL DECOUT
+    
+    MOV AH, 9
+    LEA DX, QTYLABEL
+    INT 21H
+    
+    MOV AX, PRICE_ICECREAM
+    CALL DECOUT
+    
+    MOV AH, 9
+    LEA DX, EQUALS
+    INT 21H
+    
+    MOV AX, QTY_ICECREAM
+    MOV BX, PRICE_ICECREAM
+    MUL BX
+    ADD TOTALAMOUNT, AX
+    CALL DECOUT
+
+TOTALBILL:
+ 
+    MOV AH, 9
+    LEA DX, TOTALMSG
+    INT 21H
+    
+    MOV AX, TOTALAMOUNT
+    CALL DECOUT
+    
+    CALL NEWLINE
+    MOV AH, 9
+    LEA DX, LINE
+    INT 21H
+    
+    LEA DX, THANKMSG
+    INT 21H
+    
+    JMP MAIN_MENU
+
+NO_ITEMS:
+    MOV AH, 9
+    LEA DX, NOBILL
+    INT 21H
+    JMP MAIN_MENU
+
+EXIT_PROGRAM:
+    CALL NEWLINE
+    MOV AH, 9
+    LEA DX, LINE
+    INT 21H
+    
+    LEA DX, EXITMSG
+    INT 21H
+    
+    CALL NEWLINE
+    LEA DX, LINE
+    INT 21H
+    
+    MOV AH, 4CH
+    INT 21H
+    
+MAIN ENDP
+
+INCLUDE C:\COAL 4\DECOUT_DECIN_PROC.ASM
+
+NEWLINE PROC
+    PUSH AX
+    PUSH DX
+    
+    MOV AH, 2
+    MOV DL, 0AH
+    INT 21H
+    MOV DL, 0DH
+    INT 21H
+    
+    POP DX
+    POP AX
+    RET
+NEWLINE ENDP
+
+END MAIN
